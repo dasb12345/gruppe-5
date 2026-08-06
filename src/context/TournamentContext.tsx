@@ -10,6 +10,7 @@ import type { CupTournament, Team } from '@/types/tournament'
 import {
   createCupTournament,
   createTeams,
+  clampTeamCount,
   setMatchWinner,
 } from '@/tournaments/cup/cupLogic'
 
@@ -31,12 +32,18 @@ const TournamentContext = createContext<TournamentContextValue | null>(null)
 
 export function TournamentProvider({ children }: { children: ReactNode }) {
   const [draftName, setDraftName] = useState('Championship Cup')
-  const [draftTeamCount, setDraftTeamCount] = useState(8)
+  const [draftTeamCount, setDraftTeamCountState] = useState(8)
   const [draftTeams, setDraftTeams] = useState<Team[] | null>(null)
   const [activeTournament, setActiveTournament] = useState<CupTournament | null>(null)
 
+  const setDraftTeamCount = useCallback((count: number) => {
+    setDraftTeamCountState(clampTeamCount(count))
+  }, [])
+
   const generateDraftTeams = useCallback(() => {
-    setDraftTeams(createTeams(draftTeamCount))
+    const count = clampTeamCount(draftTeamCount)
+    setDraftTeamCountState(count)
+    setDraftTeams(createTeams(count))
   }, [draftTeamCount])
 
   const updateDraftTeam = useCallback(

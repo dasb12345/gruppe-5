@@ -2,7 +2,7 @@ import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { useTournament } from '@/context/TournamentContext'
-import { clampTeamCount, nextPowerOfTwo } from '@/tournaments/cup/cupLogic'
+import { BRACKET_TEAM_COUNTS, clampTeamCount } from '@/tournaments/cup/cupLogic'
 import './CupPages.css'
 
 export function CupSetupPage() {
@@ -10,8 +10,7 @@ export function CupSetupPage() {
   const { draftName, draftTeamCount, setDraftName, setDraftTeamCount, generateDraftTeams } =
     useTournament()
 
-  const bracketSize = nextPowerOfTwo(draftTeamCount)
-  const byes = bracketSize - draftTeamCount
+  const teamCount = clampTeamCount(draftTeamCount)
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -44,33 +43,22 @@ export function CupSetupPage() {
 
           <label className="field">
             <span className="field__label">Number of teams</span>
-            <div className="field__row">
-              <input
-                className="field__range"
-                type="range"
-                min={2}
-                max={64}
-                value={draftTeamCount}
-                onChange={(e) => setDraftTeamCount(clampTeamCount(Number(e.target.value)))}
-              />
-              <input
-                className="field__number"
-                type="number"
-                min={2}
-                max={64}
-                value={draftTeamCount}
-                onChange={(e) => setDraftTeamCount(clampTeamCount(Number(e.target.value)))}
-              />
-            </div>
+            <select
+              className="field__input"
+              value={teamCount}
+              onChange={(e) => setDraftTeamCount(clampTeamCount(Number(e.target.value)))}
+            >
+              {BRACKET_TEAM_COUNTS.map((count) => (
+                <option key={count} value={count}>
+                  {count} teams
+                </option>
+              ))}
+            </select>
           </label>
 
           <div className="cup-setup__meta">
             <div>
-              <strong>{draftTeamCount}</strong> teams
-            </div>
-            <div>
-              Bracket size <strong>{bracketSize}</strong>
-              {byes > 0 ? ` · ${byes} bye${byes === 1 ? '' : 's'}` : ''}
+              <strong>{teamCount}</strong> teams · full bracket, no byes
             </div>
           </div>
 
@@ -82,7 +70,7 @@ export function CupSetupPage() {
         <aside className="cup-setup__aside">
           <h2>How it works</h2>
           <ol>
-            <li>Name the cup and choose 2–64 teams.</li>
+            <li>Name the cup and pick 2, 4, 8, 16, 32, or 64 teams.</li>
             <li>Tune each team name and color.</li>
             <li>Advance winners on a zoomable live bracket.</li>
           </ol>

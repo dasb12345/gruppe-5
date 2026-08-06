@@ -173,7 +173,20 @@ export function roundLabel(roundIndex: number, totalRounds: number): string {
   return `Round ${roundIndex + 1}`
 }
 
-export function clampTeamCount(value: number): number {
+export const BRACKET_TEAM_COUNTS = [2, 4, 8, 16, 32, 64] as const
+
+export type BracketTeamCount = (typeof BRACKET_TEAM_COUNTS)[number]
+
+export function clampTeamCount(value: number): BracketTeamCount {
   if (Number.isNaN(value)) return 8
-  return Math.min(64, Math.max(2, Math.round(value)))
+  let best: BracketTeamCount = 8
+  let bestDist = Infinity
+  for (const count of BRACKET_TEAM_COUNTS) {
+    const dist = Math.abs(count - value)
+    if (dist < bestDist) {
+      best = count
+      bestDist = dist
+    }
+  }
+  return best
 }
