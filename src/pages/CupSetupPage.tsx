@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useEffect, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { useTournament } from '@/context/TournamentContext'
@@ -7,8 +7,18 @@ import './CupPages.css'
 
 export function CupSetupPage() {
   const navigate = useNavigate()
-  const { draftName, draftTeamCount, setDraftName, setDraftTeamCount, generateDraftTeams } =
-    useTournament()
+  const {
+    draftName,
+    draftTeamCount,
+    setDraftFormat,
+    setDraftName,
+    setDraftTeamCount,
+    generateDraftTeams,
+  } = useTournament()
+
+  useEffect(() => {
+    setDraftFormat('cup')
+  }, [setDraftFormat])
 
   const teamCount = clampTeamCount(draftTeamCount)
 
