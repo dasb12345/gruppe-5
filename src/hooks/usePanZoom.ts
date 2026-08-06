@@ -35,8 +35,8 @@ export function usePanZoom() {
     })
   }, [])
 
-  const zoomIn = useCallback(() => zoomBy(1.2), [zoomBy])
-  const zoomOut = useCallback(() => zoomBy(1 / 1.2), [zoomBy])
+  const zoomIn = useCallback(() => zoomBy(1.12), [zoomBy])
+  const zoomOut = useCallback(() => zoomBy(1 / 1.12), [zoomBy])
 
   useEffect(() => {
     const el = containerRef.current
@@ -47,7 +47,10 @@ export function usePanZoom() {
       const rect = el.getBoundingClientRect()
       const ox = e.clientX - rect.left
       const oy = e.clientY - rect.top
-      const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08
+      // Soften trackpad/mouse wheel so small scrolls don't jump
+      const intensity = Math.min(1, Math.abs(e.deltaY) / 100)
+      const step = 1 + 0.035 * intensity
+      const factor = e.deltaY < 0 ? step : 1 / step
       zoomBy(factor, ox, oy)
     }
 

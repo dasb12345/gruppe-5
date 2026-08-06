@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Team } from '@/types/tournament'
 import { EditableText } from '@/components/common/EditableText'
 import { ColorPicker } from '@/components/common/ColorPicker'
+import { InfoTip } from '@/components/common/InfoTip'
 import { isLightColor } from '@/utils/colors'
 import './TeamCard.css'
 
@@ -31,7 +32,12 @@ export function TeamCard({ team, index, onUpdate }: TeamCardProps) {
       className={`team-card${pickerOpen ? ' is-picking' : ''}`}
       style={{ animationDelay: `${index * 40}ms`, ['--team-color' as string]: team.color }}
     >
-      <div className="team-card__seed">#{team.seed}</div>
+      <div className="team-card__seed">
+        #{team.seed}
+        {index === 0 ? (
+          <InfoTip text="Seed number places this team in the first round. Lower seeds sit higher in the opening column." />
+        ) : null}
+      </div>
       <div className="team-card__color-wrap" ref={wrapRef}>
         <button
           type="button"
