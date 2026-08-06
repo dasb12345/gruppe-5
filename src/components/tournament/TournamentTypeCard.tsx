@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { TournamentTypeDefinition } from '@/types/tournament'
+import { InfoTip } from '@/components/common/InfoTip'
 import './TournamentTypeCard.css'
 
 interface TournamentTypeCardProps {
@@ -16,7 +17,16 @@ export function TournamentTypeCard({ tournament, index }: TournamentTypeCardProp
         aria-hidden
       />
       <div className="tournament-type-card__top">
-        <span className="tournament-type-card__tagline">{tournament.tagline}</span>
+        <span className="tournament-type-card__tagline">
+          {tournament.tagline}
+          <InfoTip
+            text={
+              tournament.available
+                ? 'Single-elimination: lose once and you are out. Customize teams, then pick winners on the live bracket.'
+                : 'This format is not playable yet — it will appear here when it ships.'
+            }
+          />
+        </span>
         {!tournament.available && (
           <span className="tournament-type-card__badge">Soon</span>
         )}
