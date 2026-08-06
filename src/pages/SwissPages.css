@@ -1,0 +1,238 @@
+.swiss-page__glow {
+  background: radial-gradient(ellipse 55% 55% at 20% 20%, rgba(76, 201, 240, 0.16), transparent 70%);
+}
+
+.swiss-page__glow--deep {
+  background: radial-gradient(ellipse 55% 55% at 70% 10%, rgba(76, 201, 240, 0.14), transparent 70%);
+}
+
+.swiss-setup__panel {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 50%),
+    linear-gradient(180deg, #101c24, #0b1218);
+}
+
+.swiss-setup__meta {
+  background: rgba(76, 201, 240, 0.08);
+}
+
+.swiss-setup__meta strong {
+  color: #4cc9f0;
+}
+
+.swiss-page .cup-teams__toolbar strong {
+  color: #4cc9f0;
+}
+
+.swiss-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (max-width: 520px) {
+  .swiss-rules {
+    grid-template-columns: 1fr;
+  }
+}
+
+.swiss-rules__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.swiss-rules__item--win {
+  border-color: rgba(61, 220, 151, 0.28);
+  background: rgba(61, 220, 151, 0.08);
+}
+
+.swiss-rules__item--loss {
+  border-color: rgba(255, 107, 107, 0.28);
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.swiss-rules__value {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.swiss-rules__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.swiss-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+}
+
+.swiss-legend__chip {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.swiss-legend__chip--win {
+  color: #3ddc97;
+  border-color: rgba(61, 220, 151, 0.3);
+  background: rgba(61, 220, 151, 0.08);
+}
+
+.swiss-legend__chip--loss {
+  color: #ff8e8e;
+  border-color: rgba(255, 107, 107, 0.3);
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.swiss-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.8fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .swiss-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.swiss-stage__heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.swiss-stage__empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.swiss-stage__match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.swiss-stage__board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.swiss-bucket {
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 50%),
+    linear-gradient(180deg, #101c24, #0b1218);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.swiss-bucket--win {
+  border-color: rgba(61, 220, 151, 0.22);
+}
+
+.swiss-bucket--loss {
+  border-color: rgba(255, 107, 107, 0.22);
+}
+
+.swiss-bucket__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.swiss-bucket__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+}
+
+.swiss-bucket__hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.swiss-bucket__empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.swiss-standings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.swiss-standings__row {
+  display: grid;
+  grid-template-columns: 0.7rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.swiss-standings__swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+}
+
+.swiss-standings__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swiss-standings__wl {
+  font-variant-numeric: tabular-nums;
+  color: #4cc9f0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+}
+
+.swiss-standings__status {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.swiss-bucket--win .swiss-standings__status {
+  color: #3ddc97;
+}
+
+.swiss-bucket--loss .swiss-standings__status {
+  color: #ff8e8e;
+}
+
+.swiss-stage__highlight {
+  color: #4cc9f0;
+}
+
+.swiss-stage__record {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.95rem;
+}

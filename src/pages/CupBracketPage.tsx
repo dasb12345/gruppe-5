@@ -11,26 +11,28 @@ export function CupBracketPage() {
   const { activeTournament, pickWinner } = useTournament()
 
   useEffect(() => {
-    if (!activeTournament) {
+    if (!activeTournament || activeTournament.type !== 'cup') {
       navigate('/tournaments/cup', { replace: true })
     }
   }, [activeTournament, navigate])
 
+  const cup = activeTournament?.type === 'cup' ? activeTournament : null
+
   const champion = useMemo(() => {
-    if (!activeTournament) return null
-    const final = activeTournament.matches.find(
-      (m) => m.roundIndex === Math.log2(activeTournament.bracketSize) - 1,
+    if (!cup) return null
+    const final = cup.matches.find(
+      (m) => m.roundIndex === Math.log2(cup.bracketSize) - 1,
     )
     if (!final?.winnerId) return null
-    return activeTournament.teams.find((t) => t.id === final.winnerId) ?? null
-  }, [activeTournament])
+    return cup.teams.find((t) => t.id === final.winnerId) ?? null
+  }, [cup])
 
-  if (!activeTournament) return null
+  if (!cup) return null
 
   return (
     <div className="page cup-page cup-page--bracket">
       <AppHeader
-        subtitle={activeTournament.name}
+        subtitle={cup.name}
         backTo="/tournaments/cup/teams"
         backLabel="Edit teams"
       />
@@ -53,7 +55,7 @@ export function CupBracketPage() {
         </Link>
       </div>
 
-      <BracketView tournament={activeTournament} onPickWinner={pickWinner} />
+      <BracketView tournament={cup} onPickWinner={pickWinner} />
     </div>
   )
 }

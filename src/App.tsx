@@ -5,6 +5,9 @@ import { HomePage } from '@/pages/HomePage'
 import { CupSetupPage } from '@/pages/CupSetupPage'
 import { CupTeamsPage } from '@/pages/CupTeamsPage'
 import { CupBracketPage } from '@/pages/CupBracketPage'
+import { SwissSetupPage } from '@/pages/SwissSetupPage'
+import { SwissTeamsPage } from '@/pages/SwissTeamsPage'
+import { SwissStagePage } from '@/pages/SwissStagePage'
 
 export default function App() {
   return (
@@ -17,6 +20,9 @@ export default function App() {
               <Route path="/tournaments/cup" element={<CupSetupPage />} />
               <Route path="/tournaments/cup/teams" element={<CupTeamsPage />} />
               <Route path="/tournaments/cup/bracket" element={<CupBracketPage />} />
+              <Route path="/tournaments/swiss" element={<SwissSetupPage />} />
+              <Route path="/tournaments/swiss/teams" element={<SwissTeamsPage />} />
+              <Route path="/tournaments/swiss/stage" element={<SwissStagePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
