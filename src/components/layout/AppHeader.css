@@ -1,0 +1,49 @@
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.app-header--hero {
+  margin-bottom: 1.25rem;
+}
+
+.app-header__brand {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+  background: linear-gradient(120deg, #f4fff8 20%, #3ddc97 75%, #f0a202);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-header--hero .app-header__brand {
+  font-size: clamp(2.8rem, 8vw, 4.5rem);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.app-header__subtitle {
+  margin: 0.45rem 0 0;
+  max-width: 36rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.app-header__back {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-header__back:hover {
+  text-decoration: underline;
+}
