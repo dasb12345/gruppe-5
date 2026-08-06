@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
+import { InfoTip } from '@/components/common/InfoTip'
 import { TeamCard } from '@/components/teams/TeamCard'
 import { useTournament } from '@/context/TournamentContext'
 import './CupPages.css'
@@ -34,13 +35,14 @@ export function CupTeamsPage() {
       <div className="cup-teams__toolbar">
         <p>
           <strong>{draftTeams.length}</strong> teams ready
+          <InfoTip text="Double-click a team name to rename it, or double-click the color swatch to pick a new color. Seeds (#) set first-round order." />
         </p>
         <div className="cup-teams__actions">
           <Link to="/tournaments/cup" className="btn btn--ghost">
             Back
           </Link>
           <button type="button" className="btn btn--primary" onClick={onContinue}>
-            Open bracket
+            Start tournament
           </button>
         </div>
       </div>

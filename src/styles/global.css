@@ -67,7 +67,7 @@ body::before {
 .app-shell {
   width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 0.85rem 0 3.5rem;
+  padding: 0.4rem 0 3rem;
 }
 
 .page {
@@ -130,6 +130,31 @@ body::before {
 .btn--ghost:hover {
   border-color: rgba(61, 220, 151, 0.35);
   background: rgba(61, 220, 151, 0.08);
+}
+
+.btn--dramatic {
+  background: linear-gradient(135deg, rgba(240, 162, 2, 0.22), rgba(240, 162, 2, 0.08));
+  border-color: rgba(240, 162, 2, 0.45);
+  color: #ffd27a;
+}
+
+.btn--dramatic:hover {
+  border-color: rgba(240, 162, 2, 0.7);
+  background: linear-gradient(135deg, rgba(240, 162, 2, 0.32), rgba(240, 162, 2, 0.12));
+  box-shadow: 0 10px 24px rgba(240, 162, 2, 0.18);
+}
+
+.btn--dramatic.is-on {
+  background: linear-gradient(135deg, #f0a202, #d4890a);
+  border-color: transparent;
+  color: #1a1000;
+  box-shadow: 0 10px 24px rgba(240, 162, 2, 0.28);
+}
+
+html.dramatic-mode,
+html.dramatic-mode body,
+html.dramatic-mode body * {
+  text-transform: uppercase !important;
 }
 
 ::selection {
