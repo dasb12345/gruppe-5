@@ -4,6 +4,7 @@ import { UiPreferencesProvider } from '@/context/UiPreferencesContext'
 import { HomePage } from '@/pages/HomePage'
 import { CupSetupPage } from '@/pages/CupSetupPage'
 import { CupTeamsPage } from '@/pages/CupTeamsPage'
+import { CupGroupsPage } from '@/pages/CupGroupsPage'
 import { CupBracketPage } from '@/pages/CupBracketPage'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/tournaments/cup" element={<CupSetupPage />} />
               <Route path="/tournaments/cup/teams" element={<CupTeamsPage />} />
+              <Route path="/tournaments/cup/groups" element={<CupGroupsPage />} />
               <Route path="/tournaments/cup/bracket" element={<CupBracketPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

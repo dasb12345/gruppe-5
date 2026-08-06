@@ -13,6 +13,10 @@ export function CupBracketPage() {
   useEffect(() => {
     if (!activeTournament) {
       navigate('/tournaments/cup', { replace: true })
+      return
+    }
+    if (activeTournament.format === 'groups' && activeTournament.stage === 'groups') {
+      navigate('/tournaments/cup/groups', { replace: true })
     }
   }, [activeTournament, navigate])
 
@@ -26,13 +30,23 @@ export function CupBracketPage() {
   }, [activeTournament])
 
   if (!activeTournament) return null
+  if (activeTournament.format === 'groups' && activeTournament.stage === 'groups') {
+    return null
+  }
+
+  const backTo =
+    activeTournament.format === 'groups'
+      ? '/tournaments/cup/groups'
+      : '/tournaments/cup/teams'
+  const backLabel =
+    activeTournament.format === 'groups' ? 'Group stage' : 'Edit teams'
 
   return (
     <div className="page cup-page cup-page--bracket">
       <AppHeader
         subtitle={activeTournament.name}
-        backTo="/tournaments/cup/teams"
-        backLabel="Edit teams"
+        backTo={backTo}
+        backLabel={backLabel}
       />
 
       <div className="cup-bracket__status">

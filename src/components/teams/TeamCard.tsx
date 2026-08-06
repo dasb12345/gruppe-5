@@ -9,12 +9,14 @@ import './TeamCard.css'
 interface TeamCardProps {
   team: Team
   index: number
-  onUpdate: (patch: Partial<Pick<Team, 'name' | 'color'>>) => void
+  potCount?: number
+  onUpdate: (patch: Partial<Pick<Team, 'name' | 'color' | 'pot'>>) => void
 }
 
-export function TeamCard({ team, index, onUpdate }: TeamCardProps) {
+export function TeamCard({ team, index, potCount, onUpdate }: TeamCardProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const showPots = potCount != null && potCount > 0
 
   useEffect(() => {
     if (!pickerOpen) return
@@ -29,15 +31,38 @@ export function TeamCard({ team, index, onUpdate }: TeamCardProps) {
 
   return (
     <article
-      className={`team-card${pickerOpen ? ' is-picking' : ''}`}
+      className={`team-card${pickerOpen ? ' is-picking' : ''}${showPots ? ' team-card--pots' : ''}`}
       style={{ animationDelay: `${index * 40}ms`, ['--team-color' as string]: team.color }}
     >
-      <div className="team-card__seed">
-        #{team.seed}
-        {index === 0 ? (
-          <InfoTip text="Seed number places this team in the first round. Lower seeds sit higher in the opening column." />
-        ) : null}
-      </div>
+      {showPots ? (
+        <label className="team-card__pot">
+          <span className="team-card__pot-label">
+            Pot
+            {index === 0 ? (
+              <InfoTip text="Seeding pots work like the World Cup draw: each group gets one team from every pot. Pot 1 is usually the strongest." />
+            ) : null}
+          </span>
+          <select
+            className="team-card__pot-select"
+            value={team.pot ?? 1}
+            onChange={(e) => onUpdate({ pot: Number(e.target.value) })}
+            aria-label={`Seeding pot for ${team.name}`}
+          >
+            {Array.from({ length: potCount }, (_, i) => i + 1).map((pot) => (
+              <option key={pot} value={pot}>
+                {pot}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <div className="team-card__seed">
+          #{team.seed}
+          {index === 0 ? (
+            <InfoTip text="Seed number places this team in the first round. Lower seeds sit higher in the opening column." />
+          ) : null}
+        </div>
+      )}
       <div className="team-card__color-wrap" ref={wrapRef}>
         <button
           type="button"

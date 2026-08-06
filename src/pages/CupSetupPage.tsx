@@ -3,16 +3,34 @@ import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { InfoTip } from '@/components/common/InfoTip'
 import { useTournament } from '@/context/TournamentContext'
+import type { CupFormat } from '@/types/tournament'
 import { BRACKET_TEAM_COUNTS, clampTeamCount } from '@/tournaments/cup/cupLogic'
+import {
+  GROUP_STAGE_TEAM_COUNTS,
+  isGroupStageTeamCount,
+} from '@/tournaments/cup/groupLogic'
 import { suggestTournamentName } from '@/utils/tournamentNames'
 import './CupPages.css'
 
 export function CupSetupPage() {
   const navigate = useNavigate()
-  const { draftName, draftTeamCount, setDraftName, setDraftTeamCount, generateDraftTeams } =
-    useTournament()
+  const {
+    draftName,
+    draftTeamCount,
+    draftFormat,
+    setDraftName,
+    setDraftTeamCount,
+    setDraftFormat,
+    generateDraftTeams,
+  } = useTournament()
 
   const teamCount = clampTeamCount(draftTeamCount)
+  const teamCounts =
+    draftFormat === 'groups' ? GROUP_STAGE_TEAM_COUNTS : BRACKET_TEAM_COUNTS
+
+  const onFormatChange = (format: CupFormat) => {
+    setDraftFormat(format)
+  }
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -24,7 +42,7 @@ export function CupSetupPage() {
     <div className="page cup-page">
       <div className="cup-page__glow" aria-hidden />
       <AppHeader
-        subtitle="Single-elimination cup — name it, size it, then shape your teams."
+        subtitle="Name it, size it, then choose knockout-only or a World Cup–style group stage."
         backTo="/"
         backLabel="All formats"
       />
@@ -56,13 +74,57 @@ export function CupSetupPage() {
             </div>
           </div>
 
+          <fieldset className="field format-choice">
+            <legend className="field__label">
+              Cup format
+              <InfoTip text="Knockout jumps straight to the bracket. Groups + knockout draws seeded pots into groups first, then the top two from each group advance." />
+            </legend>
+            <div className="format-choice__options" role="radiogroup" aria-label="Cup format">
+              {(
+                [
+                  {
+                    id: 'knockout' as const,
+                    title: 'Knockout only',
+                    blurb: 'Classic single-elimination bracket',
+                  },
+                  {
+                    id: 'groups' as const,
+                    title: 'Groups + knockout',
+                    blurb: 'Seeded pots, group stage, then bracket',
+                  },
+                ] as const
+              ).map((option) => {
+                const selected = draftFormat === option.id
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`format-choice__option${selected ? ' is-selected' : ''}`}
+                    onClick={() => onFormatChange(option.id)}
+                  >
+                    <span className="format-choice__title">{option.title}</span>
+                    <span className="format-choice__blurb">{option.blurb}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+
           <fieldset className="field team-count">
             <legend className="field__label">
               Number of teams
-              <InfoTip text="Choose 2, 4, 8, 16, 32, or 64 so every round pairs up evenly into a clean knockout bracket." />
+              <InfoTip
+                text={
+                  draftFormat === 'groups'
+                    ? 'Group stage uses 8, 16, 32, or 64 teams so every group has four sides and four seeding pots.'
+                    : 'Choose 2, 4, 8, 16, 32, or 64 so every round pairs up evenly into a clean knockout bracket.'
+                }
+              />
             </legend>
             <div className="team-count__options" role="radiogroup" aria-label="Number of teams">
-              {BRACKET_TEAM_COUNTS.map((count) => {
+              {teamCounts.map((count) => {
                 const selected = count === teamCount
                 return (
                   <button
@@ -83,8 +145,22 @@ export function CupSetupPage() {
 
           <div className="cup-setup__meta">
             <div>
-              <strong>{teamCount}</strong> teams in the bracket
-              <InfoTip text="Winners advance each round until one champion remains." />
+              <strong>{teamCount}</strong> teams
+              {draftFormat === 'groups' && isGroupStageTeamCount(teamCount) ? (
+                <>
+                  {' '}
+                  · <strong>{teamCount / 4}</strong> groups of 4 · top 2 advance
+                </>
+              ) : (
+                ' in the bracket'
+              )}
+              <InfoTip
+                text={
+                  draftFormat === 'groups'
+                    ? 'Each group plays round-robin. First and second place reach the knockout rounds.'
+                    : 'Winners advance each round until one champion remains.'
+                }
+              />
             </div>
           </div>
 
@@ -95,11 +171,20 @@ export function CupSetupPage() {
 
         <aside className="cup-setup__aside">
           <h2>How it works</h2>
-          <ol>
-            <li>Name the cup and pick 2, 4, 8, 16, 32, or 64 teams.</li>
-            <li>Tune each team name and color.</li>
-            <li>Advance winners on a zoomable live bracket.</li>
-          </ol>
+          {draftFormat === 'groups' ? (
+            <ol>
+              <li>Name the cup and pick 8, 16, 32, or 64 teams.</li>
+              <li>Assign each team a seeding pot (1–4).</li>
+              <li>Draw random groups — one team from each pot per group.</li>
+              <li>Play the group stage, then advance top two into the bracket.</li>
+            </ol>
+          ) : (
+            <ol>
+              <li>Name the cup and pick 2, 4, 8, 16, 32, or 64 teams.</li>
+              <li>Tune each team name and color.</li>
+              <li>Advance winners on a zoomable live bracket.</li>
+            </ol>
+          )}
         </aside>
       </form>
     </div>

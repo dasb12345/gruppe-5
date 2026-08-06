@@ -161,6 +161,8 @@ export function createCupTournament(name: string, teams: Team[]): CupTournament 
     matches: buildCupBracket(teams),
     bracketSize,
     createdAt: new Date().toISOString(),
+    format: 'knockout',
+    stage: 'knockout',
   }
 }
 
