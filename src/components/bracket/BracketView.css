@@ -54,6 +54,8 @@
     linear-gradient(180deg, #0f1a16 0%, #0a1210 100%);
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .bracket-viewport.is-panning {

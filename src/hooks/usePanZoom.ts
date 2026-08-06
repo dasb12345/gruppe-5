@@ -53,10 +53,16 @@ export function usePanZoom() {
 
     const onPointerDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement).closest('[data-no-pan]')) return
+      e.preventDefault()
+      window.getSelection()?.removeAllRanges()
       dragging.current = true
       lastPoint.current = { x: e.clientX, y: e.clientY }
       el.setPointerCapture(e.pointerId)
       el.classList.add('is-panning')
+    }
+
+    const onSelectStart = (e: Event) => {
+      e.preventDefault()
     }
 
     const onPointerMove = (e: PointerEvent) => {
@@ -78,6 +84,7 @@ export function usePanZoom() {
     el.addEventListener('pointermove', onPointerMove)
     el.addEventListener('pointerup', onPointerUp)
     el.addEventListener('pointercancel', onPointerUp)
+    el.addEventListener('selectstart', onSelectStart)
 
     return () => {
       el.removeEventListener('wheel', onWheel)
@@ -85,6 +92,7 @@ export function usePanZoom() {
       el.removeEventListener('pointermove', onPointerMove)
       el.removeEventListener('pointerup', onPointerUp)
       el.removeEventListener('pointercancel', onPointerUp)
+      el.removeEventListener('selectstart', onSelectStart)
     }
   }, [zoomBy])
 

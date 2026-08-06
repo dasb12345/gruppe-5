@@ -22,6 +22,10 @@
   border-color: color-mix(in srgb, var(--team-color) 45%, transparent);
 }
 
+.team-card.is-picking {
+  z-index: 20;
+}
+
 @keyframes team-rise {
   from {
     opacity: 0;

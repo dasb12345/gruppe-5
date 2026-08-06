@@ -28,7 +28,7 @@ export function TeamCard({ team, index, onUpdate }: TeamCardProps) {
 
   return (
     <article
-      className="team-card"
+      className={`team-card${pickerOpen ? ' is-picking' : ''}`}
       style={{ animationDelay: `${index * 40}ms`, ['--team-color' as string]: team.color }}
     >
       <div className="team-card__seed">#{team.seed}</div>
