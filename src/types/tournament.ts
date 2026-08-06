@@ -37,6 +37,8 @@ export interface Match {
   slotA: MatchSlot
   slotB: MatchSlot
   winnerId: string | null
+  /** Swiss deciders (qualify / eliminate) use Bo3; others Bo1 */
+  bestOf?: 1 | 3
 }
 
 export interface GroupStandingRow {
@@ -67,3 +69,20 @@ export interface CupTournament {
   potCount?: number
   groups?: CupGroup[]
 }
+
+export interface SwissTournament {
+  id: string
+  type: 'swiss'
+  name: string
+  teams: Team[]
+  matches: Match[]
+  currentRound: number
+  totalRounds: number
+  /** Wins needed to advance (3 in CS Majors / LoL Worlds with 16 teams) */
+  winsToAdvance: number
+  /** Losses that eliminate a team (same threshold as wins) */
+  lossesToEliminate: number
+  createdAt: string
+}
+
+export type Tournament = CupTournament | SwissTournament

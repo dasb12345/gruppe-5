@@ -21,10 +21,11 @@ Open the local URL Vite prints (usually `http://localhost:5173`).
 
 ## App flow
 
-1. **Home** — choose a format (Cup is live; League, Swiss, Round Robin are stubs for later).
-2. **Cup setup** — name the tournament and pick 2–64 teams.
-3. **Teams** — double-click a name to rename; double-click the color icon for the picker.
-4. **Bracket** — pan/zoom the tree and click a team in a match to crown the winner.
+1. **Home** — choose a format (Cup and Swiss Stage are live; League and Round Robin are stubs).
+2. **Cup setup** — name the tournament and pick 2–64 teams (powers of two).
+3. **Swiss setup** — even teams (default 16). Reach N wins to advance, N losses to go out.
+4. **Teams** — double-click a name to rename; double-click the color icon for the picker.
+5. **Bracket / Stage** — cup tree, or Swiss rounds with Advanced / Playing / Eliminated boards.
 
 ## Project structure
 

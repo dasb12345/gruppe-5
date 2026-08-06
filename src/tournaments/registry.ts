@@ -32,9 +32,9 @@ export const TOURNAMENT_TYPES: TournamentTypeDefinition[] = [
     name: 'Swiss Stage',
     shortName: 'Swiss',
     description:
-      'Paired by record each round. Fair seeding without a full round-robin grind.',
-    tagline: 'Balanced pairing',
-    available: false,
+      'Majors-style Swiss: reach 3 wins to advance, 3 losses and you are out. Same records play each other.',
+    tagline: '3 wins in · 3 losses out',
+    available: true,
     accent: '#4CC9F0',
     path: '/tournaments/swiss',
   },

@@ -22,7 +22,7 @@ export function HomePage() {
           Build brackets. Track every upset. Crown the champion.
         </h1>
         <p className="home-page__lede">
-          Choose a format to start. Cup is ready now — more formats plug in as you grow.
+          Choose a format to start. Cup and Swiss Stage (Majors-style) are ready.
         </p>
         <div className="home-page__actions">
           <button

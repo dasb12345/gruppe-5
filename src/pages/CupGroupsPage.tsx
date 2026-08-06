@@ -15,8 +15,11 @@ export function CupGroupsPage() {
   const { activeTournament, pickGroupWinner, startKnockoutFromGroups } =
     useTournament()
 
+  const cup =
+    activeTournament?.type === 'cup' ? activeTournament : null
+
   useEffect(() => {
-    if (!activeTournament) {
+    if (!activeTournament || activeTournament.type !== 'cup') {
       navigate('/tournaments/cup', { replace: true })
       return
     }
@@ -26,16 +29,15 @@ export function CupGroupsPage() {
   }, [activeTournament, navigate])
 
   const teamsById = useMemo(() => {
-    if (!activeTournament) return new Map()
-    return new Map(activeTournament.teams.map((t) => [t.id, t]))
-  }, [activeTournament])
+    if (!cup) return new Map()
+    return new Map(cup.teams.map((t) => [t.id, t]))
+  }, [cup])
 
-  const inKnockout = activeTournament?.stage === 'knockout'
+  const inKnockout = cup?.stage === 'knockout'
   const groupsReady =
-    activeTournament?.groups != null &&
-    allGroupMatchesComplete(activeTournament.groups)
+    cup?.groups != null && allGroupMatchesComplete(cup.groups)
 
-  if (!activeTournament?.groups) return null
+  if (!cup?.groups) return null
 
   const onStartKnockout = () => {
     if (inKnockout) {
@@ -50,7 +52,7 @@ export function CupGroupsPage() {
     <div className="page cup-page">
       <div className="cup-page__glow cup-page__glow--amber" aria-hidden />
       <AppHeader
-        subtitle={`${activeTournament.name} — group stage`}
+        subtitle={`${cup.name} — group stage`}
         backTo="/tournaments/cup/teams"
         backLabel="Edit teams"
       />
@@ -80,7 +82,7 @@ export function CupGroupsPage() {
       </div>
 
       <div className="cup-groups__grid">
-        {activeTournament.groups.map((group) => {
+        {cup.groups.map((group) => {
           const standings = computeGroupStandings(group, teamsById)
           const played = group.matches.filter((m) => m.winnerId).length
           return (

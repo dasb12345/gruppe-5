@@ -3,10 +3,17 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
-import type { CupFormat, CupTournament, Team } from '@/types/tournament'
+import type {
+  CupFormat,
+  CupTournament,
+  SwissTournament,
+  Team,
+  Tournament,
+} from '@/types/tournament'
 import {
   createCupTournament,
   createTeams,
@@ -20,22 +27,32 @@ import {
   isGroupStageTeamCount,
   setGroupMatchWinner,
 } from '@/tournaments/cup/groupLogic'
+import {
+  clampEvenTeamCount,
+  createSwissTournament,
+  setSwissMatchWinner,
+} from '@/tournaments/swiss/swissLogic'
+
+type DraftFormat = 'cup' | 'swiss'
 
 interface TournamentContextValue {
+  draftFormat: DraftFormat
+  draftCupFormat: CupFormat
   draftName: string
   draftTeamCount: number
-  draftFormat: CupFormat
   draftTeams: Team[] | null
-  activeTournament: CupTournament | null
+  activeTournament: Tournament | null
+  setDraftFormat: (format: DraftFormat) => void
+  setDraftCupFormat: (format: CupFormat) => void
   setDraftName: (name: string) => void
   setDraftTeamCount: (count: number) => void
-  setDraftFormat: (format: CupFormat) => void
   generateDraftTeams: () => void
   updateDraftTeam: (
     teamId: string,
     patch: Partial<Pick<Team, 'name' | 'color' | 'pot'>>,
   ) => void
   startCupFromDraft: () => CupTournament | null
+  startSwissFromDraft: () => SwissTournament | null
   pickWinner: (matchId: string, winnerId: string | null) => void
   pickGroupWinner: (matchId: string, winnerId: string | null) => void
   startKnockoutFromGroups: () => CupTournament | null
@@ -45,22 +62,32 @@ interface TournamentContextValue {
 const TournamentContext = createContext<TournamentContextValue | null>(null)
 
 export function TournamentProvider({ children }: { children: ReactNode }) {
+  const [draftFormat, setDraftFormatState] = useState<DraftFormat>('cup')
+  const [draftCupFormat, setDraftCupFormatState] = useState<CupFormat>('knockout')
   const [draftName, setDraftName] = useState('Championship Cup')
   const [draftTeamCount, setDraftTeamCountState] = useState(8)
-  const [draftFormat, setDraftFormatState] = useState<CupFormat>('knockout')
   const [draftTeams, setDraftTeams] = useState<Team[] | null>(null)
-  const [activeTournament, setActiveTournament] = useState<CupTournament | null>(null)
+  const [activeTournament, setActiveTournament] = useState<Tournament | null>(null)
+  const draftFormatRef = useRef(draftFormat)
 
-  const setDraftTeamCount = useCallback((count: number) => {
-    const clamped = clampTeamCount(count)
-    setDraftTeamCountState(clamped)
-    setDraftFormatState((prev) =>
-      prev === 'groups' && !isGroupStageTeamCount(clamped) ? 'knockout' : prev,
-    )
+  const setDraftFormat = useCallback((format: DraftFormat) => {
+    if (draftFormatRef.current === format) return
+    draftFormatRef.current = format
+    setDraftFormatState(format)
+    setDraftTeams(null)
+    setActiveTournament(null)
+    if (format === 'swiss') {
+      setDraftName('Swiss Stage')
+      setDraftTeamCountState(16)
+      setDraftCupFormatState('knockout')
+    } else {
+      setDraftName('Championship Cup')
+      setDraftTeamCountState(8)
+    }
   }, [])
 
-  const setDraftFormat = useCallback((format: CupFormat) => {
-    setDraftFormatState(format)
+  const setDraftCupFormat = useCallback((format: CupFormat) => {
+    setDraftCupFormatState(format)
     if (format === 'groups') {
       setDraftTeamCountState((prev) =>
         isGroupStageTeamCount(prev) ? prev : 16,
@@ -68,14 +95,29 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const setDraftTeamCount = useCallback((count: number) => {
+    if (draftFormatRef.current === 'swiss') {
+      setDraftTeamCountState(clampEvenTeamCount(count))
+      return
+    }
+    const clamped = clampTeamCount(count)
+    setDraftTeamCountState(clamped)
+    setDraftCupFormatState((prev) =>
+      prev === 'groups' && !isGroupStageTeamCount(clamped) ? 'knockout' : prev,
+    )
+  }, [])
+
   const generateDraftTeams = useCallback(() => {
-    const count = clampTeamCount(draftTeamCount)
+    const count =
+      draftFormatRef.current === 'swiss'
+        ? clampEvenTeamCount(draftTeamCount)
+        : clampTeamCount(draftTeamCount)
     setDraftTeamCountState(count)
     const teams = createTeams(count)
     setDraftTeams(
-      draftFormat === 'groups' ? assignDefaultPots(teams) : teams,
+      draftCupFormat === 'groups' ? assignDefaultPots(teams) : teams,
     )
-  }, [draftTeamCount, draftFormat])
+  }, [draftTeamCount, draftCupFormat])
 
   const updateDraftTeam = useCallback(
     (teamId: string, patch: Partial<Pick<Team, 'name' | 'color' | 'pot'>>) => {
@@ -92,7 +134,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     if (!draftTeams || draftTeams.length < 2) return null
     try {
       const tournament =
-        draftFormat === 'groups'
+        draftCupFormat === 'groups'
           ? createGroupStageTournament(draftName, draftTeams)
           : createCupTournament(draftName, draftTeams)
       setActiveTournament(tournament)
@@ -100,11 +142,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     } catch {
       return null
     }
-  }, [draftName, draftTeams, draftFormat])
+  }, [draftName, draftTeams, draftCupFormat])
+
+  const startSwissFromDraft = useCallback(() => {
+    if (!draftTeams || draftTeams.length < 2 || draftTeams.length % 2 !== 0) return null
+    const tournament = createSwissTournament(draftName, draftTeams)
+    setActiveTournament(tournament)
+    return tournament
+  }, [draftName, draftTeams])
 
   const pickWinner = useCallback((matchId: string, winnerId: string | null) => {
     setActiveTournament((prev) => {
       if (!prev) return prev
+      if (prev.type === 'swiss') {
+        return setSwissMatchWinner(prev, matchId, winnerId)
+      }
       return {
         ...prev,
         matches: setMatchWinner(prev.matches, matchId, winnerId),
@@ -115,7 +167,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   const pickGroupWinner = useCallback(
     (matchId: string, winnerId: string | null) => {
       setActiveTournament((prev) => {
-        if (!prev?.groups) return prev
+        if (!prev || prev.type !== 'cup' || !prev.groups) return prev
         return {
           ...prev,
           groups: setGroupMatchWinner(prev.groups, matchId, winnerId),
@@ -126,7 +178,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   )
 
   const startKnockoutFromGroups = useCallback(() => {
-    if (!activeTournament?.groups) return null
+    if (!activeTournament || activeTournament.type !== 'cup' || !activeTournament.groups) {
+      return null
+    }
     try {
       const next = advanceToKnockout(activeTournament)
       setActiveTournament(next)
@@ -137,42 +191,50 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   }, [activeTournament])
 
   const resetAll = useCallback(() => {
+    draftFormatRef.current = 'cup'
+    setDraftFormatState('cup')
+    setDraftCupFormatState('knockout')
     setDraftName('Championship Cup')
-    setDraftTeamCount(8)
-    setDraftFormatState('knockout')
+    setDraftTeamCountState(8)
     setDraftTeams(null)
     setActiveTournament(null)
   }, [])
 
   const value = useMemo(
     () => ({
+      draftFormat,
+      draftCupFormat,
       draftName,
       draftTeamCount,
-      draftFormat,
       draftTeams,
       activeTournament,
+      setDraftFormat,
+      setDraftCupFormat,
       setDraftName,
       setDraftTeamCount,
-      setDraftFormat,
       generateDraftTeams,
       updateDraftTeam,
       startCupFromDraft,
+      startSwissFromDraft,
       pickWinner,
       pickGroupWinner,
       startKnockoutFromGroups,
       resetAll,
     }),
     [
+      draftFormat,
+      draftCupFormat,
       draftName,
       draftTeamCount,
-      draftFormat,
       draftTeams,
       activeTournament,
-      setDraftTeamCount,
       setDraftFormat,
+      setDraftCupFormat,
+      setDraftTeamCount,
       generateDraftTeams,
       updateDraftTeam,
       startCupFromDraft,
+      startSwissFromDraft,
       pickWinner,
       pickGroupWinner,
       startKnockoutFromGroups,

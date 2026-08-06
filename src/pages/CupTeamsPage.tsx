@@ -16,7 +16,7 @@ export function CupTeamsPage() {
   const navigate = useNavigate()
   const {
     draftName,
-    draftFormat,
+    draftCupFormat,
     draftTeams,
     updateDraftTeam,
     startCupFromDraft,
@@ -39,7 +39,7 @@ export function CupTeamsPage() {
   if (!draftTeams) return null
 
   const onContinue = () => {
-    if (draftFormat === 'groups' && !balanced) return
+    if (draftCupFormat === 'groups' && !balanced) return
     const tournament = startCupFromDraft()
     if (!tournament) return
     if (tournament.format === 'groups') {
@@ -54,7 +54,7 @@ export function CupTeamsPage() {
       <div className="cup-page__glow cup-page__glow--amber" aria-hidden />
       <AppHeader
         subtitle={
-          draftFormat === 'groups'
+          draftCupFormat === 'groups'
             ? `Assign seeding pots for “${draftName}”. Each group will draw one team from every pot.`
             : `Customize the roster for “${draftName}”. Double-click a name or color to edit.`
         }
@@ -66,13 +66,13 @@ export function CupTeamsPage() {
         <div className="cup-teams__toolbar-copy">
           <p>
             <strong>{draftTeams.length}</strong> teams ready
-            {draftFormat === 'groups' ? (
+            {draftCupFormat === 'groups' ? (
               <InfoTip text="Pick pot 1–4 for each team. Fill every pot evenly, then draw groups — World Cup style." />
             ) : (
               <InfoTip text="Double-click a team name to rename it, or double-click the color swatch to pick a new color. Seeds (#) set first-round order." />
             )}
           </p>
-          {draftFormat === 'groups' && (
+          {draftCupFormat === 'groups' && (
             <p
               className={`cup-teams__pot-status${balanced ? ' is-ready' : ' is-warn'}`}
             >
@@ -93,9 +93,9 @@ export function CupTeamsPage() {
             type="button"
             className="btn btn--primary"
             onClick={onContinue}
-            disabled={draftFormat === 'groups' && !balanced}
+            disabled={draftCupFormat === 'groups' && !balanced}
           >
-            {draftFormat === 'groups' ? 'Draw groups' : 'Start tournament'}
+            {draftCupFormat === 'groups' ? 'Draw groups' : 'Start tournament'}
           </button>
         </div>
       </div>
@@ -106,7 +106,7 @@ export function CupTeamsPage() {
             key={team.id}
             team={team}
             index={index}
-            potCount={draftFormat === 'groups' ? potCount : undefined}
+            potCount={draftCupFormat === 'groups' ? potCount : undefined}
             onUpdate={(patch) => updateDraftTeam(team.id, patch)}
           />
         ))}

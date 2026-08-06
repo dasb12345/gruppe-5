@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useEffect, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { InfoTip } from '@/components/common/InfoTip'
@@ -17,19 +17,24 @@ export function CupSetupPage() {
   const {
     draftName,
     draftTeamCount,
-    draftFormat,
+    draftCupFormat,
+    setDraftFormat,
     setDraftName,
     setDraftTeamCount,
-    setDraftFormat,
+    setDraftCupFormat,
     generateDraftTeams,
   } = useTournament()
 
+  useEffect(() => {
+    setDraftFormat('cup')
+  }, [setDraftFormat])
+
   const teamCount = clampTeamCount(draftTeamCount)
   const teamCounts =
-    draftFormat === 'groups' ? GROUP_STAGE_TEAM_COUNTS : BRACKET_TEAM_COUNTS
+    draftCupFormat === 'groups' ? GROUP_STAGE_TEAM_COUNTS : BRACKET_TEAM_COUNTS
 
-  const onFormatChange = (format: CupFormat) => {
-    setDraftFormat(format)
+  const onCupFormatChange = (format: CupFormat) => {
+    setDraftCupFormat(format)
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -94,7 +99,7 @@ export function CupSetupPage() {
                   },
                 ] as const
               ).map((option) => {
-                const selected = draftFormat === option.id
+                const selected = draftCupFormat === option.id
                 return (
                   <button
                     key={option.id}
@@ -102,7 +107,7 @@ export function CupSetupPage() {
                     role="radio"
                     aria-checked={selected}
                     className={`format-choice__option${selected ? ' is-selected' : ''}`}
-                    onClick={() => onFormatChange(option.id)}
+                    onClick={() => onCupFormatChange(option.id)}
                   >
                     <span className="format-choice__title">{option.title}</span>
                     <span className="format-choice__blurb">{option.blurb}</span>
@@ -117,7 +122,7 @@ export function CupSetupPage() {
               Number of teams
               <InfoTip
                 text={
-                  draftFormat === 'groups'
+                  draftCupFormat === 'groups'
                     ? 'Group stage uses 8, 16, 32, or 64 teams so every group has four sides and four seeding pots.'
                     : 'Choose 2, 4, 8, 16, 32, or 64 so every round pairs up evenly into a clean knockout bracket.'
                 }
@@ -146,7 +151,7 @@ export function CupSetupPage() {
           <div className="cup-setup__meta">
             <div>
               <strong>{teamCount}</strong> teams
-              {draftFormat === 'groups' && isGroupStageTeamCount(teamCount) ? (
+              {draftCupFormat === 'groups' && isGroupStageTeamCount(teamCount) ? (
                 <>
                   {' '}
                   · <strong>{teamCount / 4}</strong> groups of 4 · top 2 advance
@@ -156,7 +161,7 @@ export function CupSetupPage() {
               )}
               <InfoTip
                 text={
-                  draftFormat === 'groups'
+                  draftCupFormat === 'groups'
                     ? 'Each group plays round-robin. First and second place reach the knockout rounds.'
                     : 'Winners advance each round until one champion remains.'
                 }
@@ -171,7 +176,7 @@ export function CupSetupPage() {
 
         <aside className="cup-setup__aside">
           <h2>How it works</h2>
-          {draftFormat === 'groups' ? (
+          {draftCupFormat === 'groups' ? (
             <ol>
               <li>Name the cup and pick 8, 16, 32, or 64 teams.</li>
               <li>Assign each team a seeding pot (1–4).</li>

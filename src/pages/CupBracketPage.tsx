@@ -11,7 +11,7 @@ export function CupBracketPage() {
   const { activeTournament, pickWinner } = useTournament()
 
   useEffect(() => {
-    if (!activeTournament) {
+    if (!activeTournament || activeTournament.type !== 'cup') {
       navigate('/tournaments/cup', { replace: true })
       return
     }
@@ -20,31 +20,30 @@ export function CupBracketPage() {
     }
   }, [activeTournament, navigate])
 
+  const cup = activeTournament?.type === 'cup' ? activeTournament : null
+
   const champion = useMemo(() => {
-    if (!activeTournament) return null
-    const final = activeTournament.matches.find(
-      (m) => m.roundIndex === Math.log2(activeTournament.bracketSize) - 1,
+    if (!cup) return null
+    const final = cup.matches.find(
+      (m) => m.roundIndex === Math.log2(cup.bracketSize) - 1,
     )
     if (!final?.winnerId) return null
-    return activeTournament.teams.find((t) => t.id === final.winnerId) ?? null
-  }, [activeTournament])
+    return cup.teams.find((t) => t.id === final.winnerId) ?? null
+  }, [cup])
 
-  if (!activeTournament) return null
-  if (activeTournament.format === 'groups' && activeTournament.stage === 'groups') {
+  if (!cup) return null
+  if (cup.format === 'groups' && cup.stage === 'groups') {
     return null
   }
 
   const backTo =
-    activeTournament.format === 'groups'
-      ? '/tournaments/cup/groups'
-      : '/tournaments/cup/teams'
-  const backLabel =
-    activeTournament.format === 'groups' ? 'Group stage' : 'Edit teams'
+    cup.format === 'groups' ? '/tournaments/cup/groups' : '/tournaments/cup/teams'
+  const backLabel = cup.format === 'groups' ? 'Group stage' : 'Edit teams'
 
   return (
     <div className="page cup-page cup-page--bracket">
       <AppHeader
-        subtitle={activeTournament.name}
+        subtitle={cup.name}
         backTo={backTo}
         backLabel={backLabel}
       />
@@ -67,7 +66,7 @@ export function CupBracketPage() {
         </Link>
       </div>
 
-      <BracketView tournament={activeTournament} onPickWinner={pickWinner} />
+      <BracketView tournament={cup} onPickWinner={pickWinner} />
     </div>
   )
 }
